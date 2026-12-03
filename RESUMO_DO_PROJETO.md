@@ -1117,3 +1117,69 @@ Três documentos expansíveis complementam a sala: etiqueta da amostra, vínculo
 O fallback `audio/themelab.mp3`, acrescentado por engano, foi removido. A abertura voltou a usar exclusivamente a faixa **Avengers Doomsday Special Look**, de Galactic Skull, fornecida pelo player incorporado do SoundCloud; essa é a música escolhida originalmente e sincronizada com o silêncio em 1:38, o retorno em 1:53 e o encerramento em 2:08.
 
 O botão continua aguardando o evento `READY` do SoundCloud para que `play()` seja chamado diretamente no clique ou no Enter do usuário. A versão inglesa recebeu a mesma correção, e o endereço do JavaScript avançou para `v=8`, evitando que celulares reutilizem a implementação incorreta armazenada no cache. A saída audível ainda deve ser confirmada no aparelho, pois a faixa está hospedada fora do projeto e depende da conexão com o SoundCloud.
+
+### Ponto de retomada — jogo da Ala dos Infectados — 1º de dezembro de 2026
+
+O trabalho atual está concentrado em transformar a **Ala dos Infectados** em uma experiência jogável dentro de `dominium-infected.html`. A primeira versão do jogo já foi integrada e publicada nos commits `1ccb0e2` (**Implementa ala interativa de infectados**) e `fa0c024` (**Transforma ala dos infectados em jogo**). Essa base possui tela de entrada, corredor, três celas, registros visuais, escolha de célula, objetivo de exploração, arquivo visual, idioma PT/EN, HUD e fluxo de retorno para Hades. Os arquivos principais da base são `dominium-infected.html`, `dominium-infected-game.js` e `dominium-infected-game.css`.
+
+A conversa interrompida estava avançando para a segunda camada: uma exploração 3D procedural da ala, ainda local e não publicada. O estado encontrado no checkout contém `dominium-infected-3d.js` e `dominium-infected-3d.css`, além da integração pendente em `dominium-infected.html`, `dominium-infected-game.js` e nos dicionários `i18n/dominium-pt-BR.js` e `i18n/dominium-en.js`. A exploração prevê observação central, celas 01–03, necrotério, corredor, uma ala perdida inicialmente bloqueada, terminal, diário, chave, registros recuperados e progressão da porta perdida.
+
+Os controles planejados são **WASD/setas para caminhar**, **mouse ou toque para olhar**, **Espaço para interagir** e **J para abrir os registros**. A interface também prevê controles de movimento para celular. A montagem 3D usa Canvas e código nativo, sem engine externa. A tentativa anterior abriu a cena inicial no Edge, mas não confirmou deslocamento ao pressionar `W`; portanto, foco/captura do Canvas e movimento ainda precisam de teste real antes de declarar a exploração pronta.
+
+#### Estado técnico deixado pela conversa interrompida
+
+- Modificados localmente: `dominium-infected.html`, `dominium-infected-game.js`, `i18n/dominium-pt-BR.js` e `i18n/dominium-en.js`.
+- Ainda não rastreados localmente para essa camada: `dominium-infected-3d.js` e `dominium-infected-3d.css`.
+- Imagens de apoio já presentes incluem `img-dominus/cobaia-001-estagio-1.png` e `img-dominus/cobaia-001-progressao.png`; outros assets novos da Dominium permanecem separados até serem usados e validados.
+- A integração faz carregamento tardio do módulo 3D, preserva o arquivo visual 2D como rota alternativa e permite voltar da exploração para a célula selecionada.
+- Nenhuma alteração dessa camada 3D foi publicada ainda.
+
+#### Regra de continuidade adotada
+
+Depois de cada marco do jogo, este resumo deve receber uma anotação com: objetivo concluído, arquivos alterados, teste realizado, limitações observadas e próximo passo. Antes de qualquer commit ou publicação, o estado do resumo e do checkout deve ser conferido para que a conversa possa ser retomada mesmo se o histórico do chat falhar novamente.
+
+#### Próximo passo seguro
+
+Validar a experiência localmente começando pelo portão da exploração: confirmar que o Canvas recebe foco, que WASD/setas realmente deslocam o jogador, que mouse/toque alteram a visão e que o encadeamento terminal → diário → chave → ala perdida funciona. Só depois dessa validação devemos decidir o balanceamento, registrar o resultado neste arquivo e preparar a publicação dos arquivos 3D.
+
+### Entrada e foco da exploração 3D — 2 de dezembro de 2026
+
+A primeira correção da retomada reforçou a entrada do jogo sem mudar a progressão narrativa. O Canvas da exploração agora possui foco de teclado explícito e declara seus atalhos por `aria-keyshortcuts`. Os listeners de teclado usam captura na janela, o movimento é limpo quando a aba perde foco ou fica invisível e o Canvas recupera o foco quando o Pointer Lock é aceito. A intenção é impedir que `W`, setas ou outras teclas sejam perdidos ao entrar na simulação ou fiquem presos ao trocar de janela.
+
+`node --check dominium-infected-3d.js`, `node --check dominium-infected-game.js` e `git diff --check` passaram. A prévia visual não foi concluída porque o serviço de navegador local ficou indisponível neste ambiente; portanto, o deslocamento ainda precisa ser confirmado manualmente antes da publicação. Nenhum arquivo 3D foi publicado neste marco.
+
+### Ambientação e texturas procedurais da Ala dos Infectados — 3 de dezembro de 2026
+
+A exploração 3D recebeu texturas geradas localmente por Canvas, sem baixar imagens externas: piso industrial, concreto, concreto escurecido, painéis, aço, superfície fria de necrotério, revestimento vermelho de contenção e faixas diagonais de risco. Os materiais foram associados à arquitetura existente para dar variação de rugosidade e aparência sem aumentar a lista de arquivos de mídia.
+
+As alas também ganharam identidade visual: faixa central limpa no corredor e no posto de observação, marcações de contenção nas entradas das celas e soleiras, piso frio azul-esverdeado e armários no necrotério, e piso vermelho gasto na Ala Perdida. As faixas amarelo-avermelhadas ficaram restritas aos limiares e zonas de acesso, para preservar a leitura do espaço. Detalhes metálicos reforçam paredes e a janela de observação.
+
+`node --check dominium-infected-3d.js`, `node --check dominium-infected-game.js` e `git diff --check` passaram. A renderização ainda precisa ser conferida visualmente no navegador; o teste de movimentação e a inspeção de desempenho em desktop e celular continuam pendentes. Esta etapa permanece local e não foi publicada no GitHub.
+
+### Leitura visual e densidade do mapa 3D — 3 de dezembro de 2026
+
+Após a captura enviada pelo autor, foi identificado por que o cenário parecia não ter carregado: `addFloor()` ainda colocava `GridHelper` de depuração sobre cada piso, produzindo linhas de grade típicas de uma cena provisória; ao mesmo tempo, concreto, painéis e piso tinham metalness alto sem mapa de reflexos, escurecendo quase toda a arquitetura. O vinhete do overlay também estava forte.
+
+A grade de depuração foi removida. Os materiais agora têm rugosidade e metalness adequadas a concreto, piso, painéis e aço; luz ambiente/direcional e exposição foram ajustadas para revelar as superfícies sem tirar o clima de contenção. O corredor recebeu módulos de parede, telas, indicadores e letreiros; as celas ganharam janelas de observação e molduras; o posto central ganhou consoles laterais e travessas luminosas no teto. Poeira suspensa agora deriva sutilmente, e o overlay de CRT/escurecimento foi suavizado.
+
+`node --check dominium-infected-3d.js`, `node --check dominium-infected-game.js` e `git diff --check` passaram. A tentativa de prévia local não chegou ao projeto porque o navegador recusou conexão ao servidor local, então a renderização desta correção ainda aguarda validação visual pelo autor no navegador. Os arquivos seguem locais e não foram publicados.
+
+### Ala Perdida jogável — circuito auxiliar e pacote de sinal — 3 de dezembro de 2026
+
+A etapa seguinte transformou a ramificação escura da Ala Perdida em um objetivo jogável. Depois de abrir a porta com a chave do necrotério, o jogador encontra um painel de três circuitos com a sequência indicada no próprio cenário (**02 → 01 → 03**). Acionar um circuito fora de ordem reinicia a sequência; completar a ordem restaura duas luzes frias, ativa as telas e energiza o buffer no fim do corredor.
+
+O buffer libera um terceiro registro, descrito apenas como telemetria fragmentada, sem identidade, data ou vínculo confirmado com uma cela. O HUD e o caderno agora acompanham **03 registros**, e o objetivo progride para reativar o circuito, recuperar o pacote e concluir o setor. A sequência parcial, energia restaurada e pacote recuperado são persistidos no save local; Reiniciar Exploração limpa esses estados. A localização também permanece marcada como Ala Perdida ao avançar pelo corredor de serviço. Os novos textos estão disponíveis em português e inglês.
+
+Validações: `node --check` passou para `dominium-infected-3d.js`, `dominium-infected-game.js` e os dois catálogos da Dominium; `git diff --check` passou. A pasta `en-preview/` existente recusou gravação (`EPERM`), então preservei seu conteúdo e rodei o gerador e a auditoria em uma pasta temporária: **22 páginas, 1.521 vínculos i18n, 457 referências locais e 2.853 chaves**, tudo aprovado; a saída temporária foi removida. O fluxo ainda precisa de teste jogável no navegador, pois a prévia local continua inacessível neste ambiente. Texturas mais realistas ficam para a etapa posterior solicitada pelo autor. Nada foi publicado no GitHub.
+
+### Ala dos Infectados — primeira exploração da Cela 01 — 3 de dezembro de 2026
+
+A Cela 01 agora tem uma entrada física no corredor 3D: a porta de contenção abre com interação, o estado fica salvo no navegador e a passagem leva a um interior próprio. A sala ganhou leito de observação, vidro de monitoramento, iluminação e um terminal visual. O terminal abre o minijogo já existente de reconstituição dos quatro quadros; ao sair dele, o jogador retorna diretamente à exploração 3D. A maca fornece um registro ambiental breve, sem revelar nome, origem ou cronologia e sem afirmar que os quadros pertencem a esta cela. Celas 02 e 03 seguem seladas e inalteradas.
+
+O mapa e o HUD identificam a Cela 01 como uma área visitável, com traduções em português e inglês. A porta e a área visitada são persistidas e reiniciadas pelo comando já existente de reiniciar exploração. `node --check` passou para o módulo 3D, o controlador do jogo e os dois catálogos; `git diff --check` passou. A prévia inglesa temporária e o QA foram aprovados: **22 páginas, 1.522 vínculos i18n, 457 referências locais e 2.862 chaves**; a pasta temporária foi removida. O serviço de prévia local continua indisponível, então a navegação jogável/visual ainda aguarda conferência no navegador do autor. Alterações locais apenas; nada foi publicado no GitHub.
+
+### Amostra 01 visível na Cela 01 — 3 de dezembro de 2026
+
+A Cela 01 agora mostra a cobaia dentro de um compartimento de observação. Foi reutilizado o PNG recortado transparente já existente, sem criar ou substituir imagens do projeto. A aparência acompanha os quatro estágios da amostra: interagir com a cobaia avança a mesma sequência que o monitor de observação já controlava, e o estágio permanece sincronizado entre os dois pontos. Nenhum nome ou vínculo com os quadros do arquivo foi acrescentado. Trata-se de um sprite 2D dentro do cenário 3D, não de um modelo articulado.
+
+`node --check` nos arquivos JS alterados e `git diff --check` passaram. A prévia inglesa temporária/QA passou: **22 páginas, 1.522 vínculos i18n, 457 referências locais e 2.863 chaves**; a pasta de teste foi removida. A inspeção visual no navegador continua pendente porque o serviço de prévia local não está disponível. Alteração local, não publicada no GitHub.

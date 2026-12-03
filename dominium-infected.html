@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="description" content="Explore o corredor de contenção e reconstrua registros visuais incompletos da Ala dos Infectados." data-i18n-attr="content:dominium.infected.game.meta.description">
+  <meta name="description" content="Explore a Ala dos Infectados em uma experiência 3D e reconstrua registros visuais incompletos." data-i18n-attr="content:dominium.infected.game.meta.description">
   <meta name="theme-color" content="#030506">
   <title data-i18n="dominium.infected.meta.title">ALA DOS INFECTADOS // DOMINIUM</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,6 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Courier+Prime:wght@400;700&family=VT323&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="dominium-site.css">
   <link rel="stylesheet" href="dominium-infected-game.css">
+  <link rel="stylesheet" href="dominium-infected-3d.css">
   <script src="i18n/pt-BR.js"></script><script src="i18n/en.js"></script>
   <script src="i18n/dominium-pt-BR.js"></script><script src="i18n/dominium-en.js"></script>
   <script src="i18n/core.js"></script><script src="dominium-site.js" defer></script><script src="dominium-infected-game.js" defer></script>
@@ -35,10 +36,74 @@
           <p class="infection-game-alert" data-i18n="dominium.infected.game.entry.alert">ACESSO AUTORIZADO // ARQUIVO INCOMPLETO</p>
           <h1 id="infection-entry-title" data-i18n="dominium.infected.game.entry.title">Ala dos Infectados</h1>
           <p class="infection-entry-brief" data-i18n="dominium.infected.game.entry.copy">O corredor está ativo. Três celas respondem ao terminal. As imagens recuperadas não possuem identificação confirmada.</p>
-          <button class="infection-game-button is-primary" type="button" data-game-start><span aria-hidden="true">▶</span><span data-i18n="dominium.infected.game.entry.start">ENTRAR NO CORREDOR</span></button>
-          <p class="infection-game-hint" data-i18n="dominium.infected.game.entry.hint">Use o mouse ou as setas. ENTER confirma a seleção.</p>
+          <button class="infection-game-button is-primary" type="button" data-game-start><span aria-hidden="true">▶</span><span data-i18n="dominium.infected.game.entry.start">INICIAR EXPLORAÇÃO 3D</span></button>
+          <button class="infection-game-button infection-archive-launch" type="button" data-game-start-archive data-i18n="dominium.infected.game.entry.archive">ACESSAR ARQUIVO VISUAL</button>
+          <p class="infection-game-hint" data-i18n="dominium.infected.game.entry.hint">WASD / setas para andar • mouse ou toque para olhar • Espaço para interagir</p>
         </div>
         <div class="infection-entry-readout" aria-hidden="true"><span data-i18n="dominium.infected.game.entry.floor">HADES / NÍVEL −04</span><b>03</b><small data-i18n="dominium.infected.game.entry.doors">PORTAS RESPONDENDO</small><i></i><em data-i18n="dominium.infected.game.entry.feed">CAM // SINAL LOCAL</em></div>
+      </section>
+
+      <section class="infection-game-view infection-3d-view" data-game-view="explore3d" aria-label="Exploração tridimensional da Ala dos Infectados" data-i18n-attr="aria-label:dominium.infected.3d.aria" hidden>
+        <div class="infection-3d-world" id="infection-3d-world">
+          <canvas id="infection-3d-canvas" tabindex="0" role="application" aria-label="Exploração 3D da Ala dos Infectados" aria-keyshortcuts="W A S D ArrowUp ArrowLeft ArrowDown ArrowRight Space J" data-i18n-attr="aria-label:dominium.infected.3d.canvas.aria"></canvas>
+          <div class="infection-3d-grain" aria-hidden="true"></div>
+          <div class="infection-3d-hud">
+            <div class="infection-3d-objective">
+              <span data-i18n="dominium.infected.3d.objective.label">OBJETIVO ATUAL</span>
+              <strong id="infection-3d-objective" data-i18n="dominium.infected.3d.objective.start">Verifique o terminal central</strong>
+            </div>
+            <div class="infection-3d-inventory" aria-live="polite">
+              <span data-i18n="dominium.infected.3d.inventory.label">ARQUIVO</span>
+              <strong id="infection-3d-record-count">00 / 03</strong>
+              <span aria-hidden="true">•</span>
+              <strong id="infection-3d-key-status" data-i18n="dominium.infected.3d.key.missing">CHAVE AUSENTE</strong>
+            </div>
+            <button class="infection-3d-casebook-button" type="button" data-3d-casebook aria-expanded="false" data-i18n="dominium.infected.3d.casebook.open">ABRIR REGISTROS</button>
+          </div>
+          <div class="infection-3d-reticle" aria-hidden="true"></div>
+          <div class="infection-3d-interaction" id="infection-3d-interaction" aria-live="polite">
+            <span id="infection-3d-target-label" data-i18n="dominium.infected.3d.target.none">Explore o ambiente</span>
+            <button type="button" data-3d-interact disabled data-i18n="dominium.infected.3d.interact">INTERAGIR</button>
+          </div>
+          <div class="infection-3d-controls-hint" data-i18n="dominium.infected.3d.controls.desktop">WASD / SETAS: ANDAR · MOUSE: OLHAR · ESPAÇO: INTERAGIR · J: REGISTROS</div>
+          <div class="infection-3d-touch-pad" aria-label="Controles de movimento" data-i18n-attr="aria-label:dominium.infected.3d.controls.mobile.aria">
+            <button type="button" data-3d-move="forward" aria-label="Avançar" data-i18n-attr="aria-label:dominium.infected.3d.controls.forward">W</button>
+            <button type="button" data-3d-move="left" aria-label="Mover à esquerda" data-i18n-attr="aria-label:dominium.infected.3d.controls.left">A</button>
+            <button type="button" data-3d-move="back" aria-label="Recuar" data-i18n-attr="aria-label:dominium.infected.3d.controls.back">S</button>
+            <button type="button" data-3d-move="right" aria-label="Mover à direita" data-i18n-attr="aria-label:dominium.infected.3d.controls.right">D</button>
+          </div>
+          <div class="infection-3d-mobile-look" aria-hidden="true" data-i18n="dominium.infected.3d.controls.look">DESLIZE PARA OLHAR</div>
+          <div class="infection-3d-start-gate" id="infection-3d-start-gate">
+            <p class="infection-game-kicker" data-i18n="dominium.infected.3d.gate.kicker">SIMULAÇÃO DE CAMPO // HADES −04</p>
+            <h2 data-i18n="dominium.infected.3d.gate.title">Observação central</h2>
+            <p data-i18n="dominium.infected.3d.gate.copy">O mapa local está incompleto. Examine o terminal, recupere um fragmento e procure a entrada do necrotério.</p>
+            <button class="infection-game-button is-primary" type="button" data-3d-begin data-i18n="dominium.infected.3d.gate.start">INICIAR EXPLORAÇÃO</button>
+            <small data-i18n="dominium.infected.3d.gate.hint">O áudio não está ativado nesta versão de teste.</small>
+          </div>
+          <button class="infection-3d-exit" type="button" data-3d-exit data-i18n="dominium.infected.3d.exit">SAIR DA EXPLORAÇÃO</button>
+        </div>
+        <aside class="infection-3d-casebook" id="infection-3d-casebook" hidden aria-labelledby="infection-3d-casebook-title">
+          <div class="infection-3d-casebook-header"><div><span data-i18n="dominium.infected.3d.casebook.kicker">TERMINAL DE OBSERVAÇÃO</span><h2 id="infection-3d-casebook-title" data-i18n="dominium.infected.3d.casebook.title">Registros recuperados</h2></div><div class="infection-3d-casebook-actions"><button class="infection-3d-reset" type="button" data-3d-reset data-i18n="dominium.infected.3d.casebook.reset">REINICIAR EXPLORAÇÃO</button><button type="button" data-3d-casebook-close aria-label="Fechar registros" data-i18n-attr="aria-label:dominium.infected.3d.casebook.close.aria">×</button></div></div>
+          <p data-i18n="dominium.infected.3d.casebook.copy">Os documentos abaixo foram encontrados durante a exploração. Conteúdos narrativos ainda não recuperados permanecem lacunados.</p>
+          <div class="infection-3d-mini-map" role="group" aria-label="Mapa esquemático do setor" data-i18n-attr="aria-label:dominium.infected.3d.map.aria">
+            <div class="infection-3d-map-node infection-3d-map-center" data-3d-map-zone="hub" data-i18n="dominium.infected.3d.map.hub">OBSERVAÇÃO CENTRAL</div>
+            <i class="infection-3d-map-line" aria-hidden="true"></i>
+            <div class="infection-3d-map-branches"><div class="infection-3d-map-node" data-3d-map-zone="morgue" data-i18n="dominium.infected.3d.map.morgue">NECROTÉRIO</div><div class="infection-3d-map-node" data-3d-map-zone="corridor" data-i18n="dominium.infected.3d.map.corridor">CORREDOR</div><div class="infection-3d-map-node" data-3d-map-zone="lost" data-state="locked" data-i18n="dominium.infected.3d.map.lost">ALA PERDIDA // BLOQUEADA</div></div>
+            <i class="infection-3d-map-line" aria-hidden="true"></i>
+            <div class="infection-3d-map-node infection-3d-map-center" data-3d-map-zone="cells" data-i18n="dominium.infected.3d.map.cells">CELAS 01–03</div>
+            <i class="infection-3d-map-line" aria-hidden="true"></i>
+            <div class="infection-3d-map-node infection-3d-map-center" data-3d-map-zone="cell01" data-i18n="dominium.infected.3d.map.cell01">CELA 01 // ALA DOS INFECTADOS</div>
+          </div>
+          <div class="infection-3d-map-legend" aria-hidden="true"><span><i class="is-current"></i><span data-i18n="dominium.infected.3d.map.legend.current">POSIÇÃO ATUAL</span></span><span><i class="is-visited"></i><span data-i18n="dominium.infected.3d.map.legend.visited">LOCAL VISITADO</span></span></div>
+          <ol class="infection-3d-record-list" id="infection-3d-record-list" aria-live="polite"></ol>
+        </aside>
+        <section class="infection-3d-message" id="infection-3d-message" role="dialog" aria-modal="true" aria-labelledby="infection-3d-message-title" hidden>
+          <span class="infection-game-kicker" id="infection-3d-message-kicker">HADES // REGISTRO LOCAL</span>
+          <h2 id="infection-3d-message-title"></h2>
+          <p id="infection-3d-message-copy"></p>
+          <button class="infection-game-button is-primary" type="button" data-3d-message-close data-i18n="dominium.infected.3d.message.close">FECHAR REGISTRO</button>
+        </section>
+        <p class="infection-3d-status" id="infection-3d-status" role="status" aria-live="polite"></p>
       </section>
 
       <section class="infection-game-view infection-corridor-view" data-game-view="corridor" aria-labelledby="infection-corridor-title" hidden>

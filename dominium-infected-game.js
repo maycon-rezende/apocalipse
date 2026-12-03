@@ -23,6 +23,10 @@
   let selectedCell = '01';
   let transitionTimer = 0;
   let signalTimer = 0;
+  let world3d = null;
+  let world3dPromise = null;
+  let cellReturnView = 'corridor';
+  let statusTimer = 0;
 
   function recordFor(cellCode) {
     if (!records.has(cellCode)) {
@@ -38,6 +42,7 @@
 
   function showView(name) {
     window.clearTimeout(transitionTimer);
+    if (name !== 'explore3d') world3d?.pause();
     const next = views.find(view => view.dataset.gameView === name);
     if (!next) return;
     views.forEach(view => {
@@ -58,13 +63,25 @@
         ? 'dominium.infected.game.location.entry'
         : name === 'corridor'
           ? 'dominium.infected.game.location.corridor'
-          : 'dominium.infected.game.location.cell';
+          : name === 'explore3d'
+            ? 'dominium.infected.3d.location.hub'
+            : 'dominium.infected.game.location.cell';
       location.textContent = t(locationKey, { cell: selectedCell });
     }
     if (name === 'corridor') {
       game.querySelector('.infection-door.is-selected')?.focus({ preventScroll: true });
     }
-    if (name === 'cell') game.querySelector('[data-game-back]')?.focus({ preventScroll: true });
+    if (name === 'cell') {
+      const backLabel = game.querySelector('[data-game-back] [data-i18n]');
+      if (backLabel) {
+        const backKey = cellReturnView === 'explore3d'
+          ? 'dominium.infected.game.cell.back.explore'
+          : 'dominium.infected.game.cell.back';
+        backLabel.dataset.i18n = backKey;
+        backLabel.textContent = t(backKey);
+      }
+      game.querySelector('[data-game-back]')?.focus({ preventScroll: true });
+    }
   }
 
   function pulseFeed() {
@@ -74,6 +91,52 @@
     void frame.offsetWidth;
     frame.classList.add('is-transmitting');
     signalTimer = window.setTimeout(() => frame.classList.remove('is-transmitting'), 520);
+  }
+
+  function show3dStatus(key) {
+    const status = document.getElementById('infection-3d-status');
+    if (!status) return;
+    window.clearTimeout(statusTimer);
+    status.textContent = t(key);
+    status.classList.add('is-visible');
+    statusTimer = window.setTimeout(() => status.classList.remove('is-visible'), 3600);
+  }
+
+  async function enter3dExploration() {
+    cellReturnView = 'explore3d';
+    showView('explore3d');
+    const gateTitle = game.querySelector('[data-3d-begin]');
+    if (gateTitle) gateTitle.disabled = true;
+    try {
+      if (!world3d) {
+        if (!world3dPromise) {
+          const moduleUrl = new URL('./dominium-infected-3d.js', document.baseURI);
+          world3dPromise = import(moduleUrl.href);
+        }
+        const module = await world3dPromise;
+        world3d = module.mount({
+          root: game.querySelector('[data-game-view="explore3d"]'),
+          onOpenCell: cellCode => {
+            selectedCell = cellCode;
+            selectCell(cellCode);
+            renderCell();
+            cellReturnView = 'explore3d';
+            showView('cell');
+          },
+          onLocation: key => {
+            const location = document.getElementById('game-hud-location');
+            if (location) location.textContent = t(key);
+          }
+        });
+      }
+      world3d.resume();
+    } catch (error) {
+      console.error('Dominium 3D exploration failed to load.', error);
+      show3dStatus('dominium.infected.3d.error.load');
+      world3dPromise = null;
+    } finally {
+      if (gateTitle) gateTitle.disabled = false;
+    }
   }
 
   function renderCell() {
@@ -150,13 +213,25 @@
     document.getElementById('game-hud-location').textContent = t('dominium.infected.game.location.corridor');
   }
 
-  game.querySelector('[data-game-start]')?.addEventListener('click', () => showView('corridor'));
+  game.querySelector('[data-game-start]')?.addEventListener('click', enter3dExploration);
+  game.querySelector('[data-game-start-archive]')?.addEventListener('click', () => {
+    cellReturnView = 'corridor';
+    showView('corridor');
+  });
+  game.querySelector('[data-3d-begin]')?.addEventListener('click', () => world3d?.begin());
+  game.querySelector('[data-3d-exit]')?.addEventListener('click', () => {
+    world3d?.pause();
+    showView('entry');
+  });
   doors.forEach(door => door.addEventListener('click', () => selectCell(door.dataset.gameCell)));
   game.querySelector('[data-game-enter]')?.addEventListener('click', () => {
     renderCell();
     showView('cell');
   });
-  game.querySelector('[data-game-back]')?.addEventListener('click', () => showView('corridor'));
+  game.querySelector('[data-game-back]')?.addEventListener('click', () => {
+    showView(cellReturnView);
+    if (cellReturnView === 'explore3d') world3d?.resume();
+  });
 
   channels.forEach(button => button.addEventListener('click', () => {
     const record = recordFor(selectedCell);
@@ -196,7 +271,8 @@
     const view = game.dataset.scene;
     if (event.key === 'Escape' && view === 'cell') {
       event.preventDefault();
-      showView('corridor');
+      showView(cellReturnView);
+      if (cellReturnView === 'explore3d') world3d?.resume();
       return;
     }
     if (view === 'entry' && event.key === 'Enter' && event.target === document.body) {
